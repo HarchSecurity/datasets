@@ -66,7 +66,7 @@ def test_scrub_corpus_end_to_end(tmp_path):
     src = tmp_path / "in.jsonl"
     dst = tmp_path / "out.jsonl"
     lines = [
-        json_line := '{"messages": [{"role": "user", "content": "explain CWE-89"}]}',
+        '{"messages": [{"role": "user", "content": "explain CWE-89"}]}',
         '{"messages": [{"role": "user", "content": "key is ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij ok"}]}',
     ]
     src.write_text("\n".join(lines), encoding="utf-8")
