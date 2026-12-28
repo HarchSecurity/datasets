@@ -81,12 +81,13 @@ def test_scrub_corpus_end_to_end(tmp_path):
 # ------------------------------------------------- modern secret families
 
 # built by concatenation so no real-shaped secret literal ever lands in
-# the repo (GitHub push protection blocks Stripe-key-shaped strings)
+# the repo (GitHub push protection / secret scanning flag key-shaped strings)
 STRIPE = "sk_" + "live_abc123DEF456ghi789JKL012"
+GOOGLE = "AIza" + "SyD1234567890abcdefghijklmnopqrstuv"
 
 
 def test_scan_google_stripe_npm():
-    hits = scan("AIzaSyD1234567890abcdefghijklmnopqrstuv "
+    hits = scan(f"{GOOGLE} "
                 f"{STRIPE} "
                 "npm_aBCDEFGHIJKLMNOPQRSTUVWXYZ1234567890")
     assert hits.get("google-api-key") == 1
