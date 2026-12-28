@@ -76,3 +76,46 @@ def test_scrub_corpus_end_to_end(tmp_path):
     assert "ghp_" not in out_text
     assert REDACTED in out_text
     assert summary["families"].get("github-token") == 1
+
+
+# ------------------------------------------------- modern secret families
+
+# built by concatenation so no real-shaped secret literal ever lands in
+# the repo (GitHub push protection blocks Stripe-key-shaped strings)
+STRIPE = "sk_" + "live_abc123DEF456ghi789JKL012"
+
+
+def test_scan_google_stripe_npm():
+    hits = scan("AIzaSyD1234567890abcdefghijklmnopqrstuv "
+                f"{STRIPE} "
+                "npm_aBCDEFGHIJKLMNOPQRSTUVWXYZ1234567890")
+    assert hits.get("google-api-key") == 1
+    assert hits.get("stripe-key") == 1
+    assert hits.get("npm-token") == 1
+
+
+def test_scan_db_connection_string():
+    hits = scan("postgres://admin:S3cretPw@db.corp.internal:5432/prod")
+    assert hits.get("db-url") == 1
+
+
+def test_scan_slack_webhook():
+    hits = scan("https://hooks.slack.com/services/T000AAA/B111BBB/XXXXXXXXXXXXXXXXXXXXXXXX")
+    assert hits.get("slack-webhook") == 1
+
+
+def test_redact_db_url_removes_password():
+    out = redact("found postgres://admin:S3cretPw@db.corp.internal:5432/prod in config")
+    assert "S3cretPw" not in out
+    assert REDACTED in out
+
+
+def test_redact_stripe_key():
+    out = redact(f"{STRIPE} leaked")
+    assert "sk_live_" not in out
+
+
+def test_plain_url_without_password_not_flagged():
+    # scheme://host (no user:pass@) must NOT be a db-url hit
+    hits = scan("see https://harchsecurity.tech/docs for details")
+    assert "db-url" not in hits

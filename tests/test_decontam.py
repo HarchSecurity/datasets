@@ -45,3 +45,20 @@ def test_sanitize_redacts_ips_and_hosts():
     assert "10.0.0.5" not in out
     assert "clientcorp" not in out
     assert "example.com" in out
+
+
+def test_short_prompt_still_decontaminates():
+    # eval prompts shorter than the n-gram size must not slip through
+    import tempfile
+    d = tempfile.mkdtemp()
+    eval_dir = os.path.join(d, "tasks")
+    os.makedirs(eval_dir)
+    with open(os.path.join(eval_dir, "q.jsonl"), "w", encoding="utf-8") as f:
+        f.write(json.dumps({"prompt": "classify this CVE",
+                            "expected": "CWE-89"}) + "\n")
+    corpus = os.path.join(d, "c.jsonl")
+    _write(corpus, [{"messages": [{"role": "user",
+                                   "content": "classify this CVE"}]}])
+    kept, dropped = decontaminate(corpus, eval_dir)
+    assert dropped == 1
+    assert kept == []

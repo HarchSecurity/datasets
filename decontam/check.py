@@ -7,8 +7,12 @@ import os
 
 
 def ngrams(text: str, n: int = 8) -> set:
+    """N-gram shingles; texts shorter than n collapse to one shingle —
+    the whole text — so short prompts still decontaminate exactly."""
     words = text.lower().split()
-    return {" ".join(words[i:i + n]) for i in range(max(len(words) - n + 1, 0))}
+    if len(words) < n:
+        return {" ".join(words)} if words else set()
+    return {" ".join(words[i:i + n]) for i in range(len(words) - n + 1)}
 
 
 def load_eval_grams(eval_tasks_dir: str) -> set:

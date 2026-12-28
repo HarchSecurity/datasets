@@ -27,6 +27,15 @@ DETECTORS: list[tuple[str, str]] = [
      r"[\'\"]?[^\s\'\"]{8,}", "hardcoded-credential"),
     (r"\b\d{1,3}(\.\d{1,3}){3}\b", "ip-address"),
     (r"(?i)\b[\w.+-]+@[\w-]+\.[\w.]+\b", "email"),
+    # credential-bearing connection strings (postgres://user:pass@host/...),
+    # the most common leak format in pentest writeups
+    (r"[a-zA-Z][a-zA-Z0-9+.-]*://[^\s/:@\"']+:[^\s/@\"']+@[^\s\"']+",
+     "db-url"),
+    (r"\bAIza[0-9A-Za-z_\-]{35}\b", "google-api-key"),
+    (r"\b(sk|rk)_(live|test)_[0-9a-zA-Z]{20,}\b", "stripe-key"),
+    (r"\bnpm_[A-Za-z0-9]{30,}\b", "npm-token"),
+    (r"https://hooks\.slack\.com/services/T[A-Za-z0-9]+/B[A-Za-z0-9]+/"
+     r"[A-Za-z0-9]+", "slack-webhook"),
 ]
 
 _COMPILED = [(re.compile(p), label) for p, label in DETECTORS]
